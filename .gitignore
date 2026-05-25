@@ -6,3 +6,5 @@ dist/
 .turbo/
 *.log
 coverage/
+package-lock.json
+package.json
