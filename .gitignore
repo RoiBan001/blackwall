@@ -1,10 +1,25 @@
+cat > .gitignore << 'EOF'
+# Dependencies
 node_modules/
+
+# Compiled output
 dist/
+apps/frontend/src/**/*.js
+packages/shared/dist/
+
+# Environment
 .env
-.env.*
+.env.local
 !.env.example
+
+# Turbo cache
 .turbo/
+
+# Logs
 *.log
 coverage/
-package-lock.json
-package.json
+
+# OS
+.DS_Store
+Thumbs.db
+EOF
