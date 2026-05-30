@@ -1,16 +1,29 @@
 import { NestFactory } from '@nestjs/core';
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { AppModule } from './app.module';
-import { ValidationPipe, Logger } from '@nestjs/common';
 
 async function bootstrap() {
+  // createApplicationContext crea la app normal (HTTP + WebSockets)
   const app = await NestFactory.create(AppModule);
-  const logger = new Logger('logs-service');
-
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  app.enableCors();
   app.setGlobalPrefix('api/v1');
+  app.enableCors();
 
+  // connectMicroservice() le agrega al mismo proceso la capacidad
+  // de escuchar mensajes de RabbitMQ — ambos corren en paralelo
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.RMQ,
+    options: {
+      urls: [process.env.RABBITMQ_URL ?? 'amqp://blackwall:blackwall@localhost:5672'],
+      queue: 'blackwall_events',      // debe ser la misma cola que publica el alert-service
+      queueOptions: { durable: true },
+    },
+  });
+
+  // startAllMicroservices() arranca el consumer de RabbitMQ
+  await app.startAllMicroservices();
+  // listen() arranca el servidor HTTP + WebSockets
   await app.listen(3004);
-  logger.log(`🛡️  BlackWall | logs-service running on port `);
+
+  console.log('🛡️ Logs Service running on port 3004 (HTTP + WS + RabbitMQ consumer)');
 }
 bootstrap();
