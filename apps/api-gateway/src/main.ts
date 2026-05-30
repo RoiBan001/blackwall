@@ -10,7 +10,7 @@ async function bootstrap() {
   app.enableCors();
   app.setGlobalPrefix('api/v1');
 
-  await app.listen();
+  await app.listen(3000);
   logger.log(`🛡️  BlackWall | api-gateway running on port `);
 }
 bootstrap();
